@@ -16,7 +16,7 @@ export default async function Marco({ publico, volver, titulo, acciones, childre
           <Pestanas actual={publico} base="/panel" extra={{ estadisticas: "Estadísticas", ...(quien?.root && { usuarios: "Usuarios" }) }} />
           <form action={salir}><span title="Usuario con el que entraste">{quien?.usuario}</span><button className="boton-2">Cerrar sesión</button></form>
         </div>
-        {volver && <p className="no-imprimir"><Link href={volver[0]}>Volver a {volver[1]}</Link></p>}
+        {volver && <p className={`${s.volver} no-imprimir`}><Link href={volver[0]}>Volver a {volver[1]}</Link></p>}
         <div className={s.cabecera}>
           <h1>{titulo}</h1>
           {acciones && <div className={`${s.acciones} no-imprimir`}>{acciones}</div>}

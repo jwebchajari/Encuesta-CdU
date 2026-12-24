@@ -26,14 +26,16 @@
 .entrar input { width: 100%; min-height: 48px; padding: 8px 12px; margin-bottom: 8px; border: 1px solid var(--linea-control); border-radius: 8px; background: var(--papel); }
 .error { min-height: 26px; color: var(--rojo); font-weight: 600; }
 
-.encuestas { list-style: none; display: grid; gap: 16px; }
+.encuestas { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .encuestas li { padding: 20px; display: grid; gap: 14px; background: var(--papel); border: 1px solid var(--linea); border-radius: 12px; }
 .titular { display: grid; gap: 4px; }
-.botonera { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.botonera { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .botonera > :first-child { grid-column: 1 / -1; }
 .botonera :global(.boton-2) { justify-content: center; padding-inline: 8px; white-space: nowrap; }
 .encuestas h2 { font-size: 19px; }
 .encuestas h2 a { text-decoration: none; }
+/* Área cómoda para el dedo sin separar los textos. */
+.encuestas h2 a, .fila h3 a, .volver a { display: inline-block; padding-block: 11px; margin-block: -11px; }
 .encuestas h2 a:hover { text-decoration: underline; }
 .encuestas p { color: var(--tinta-2); }
 
@@ -58,11 +60,6 @@
 .datos strong { color: var(--tinta); }
 .comparacion { padding: 16px 20px; background: var(--verde-claro); border-radius: 12px; font-size: 18px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .lectura { max-width: 68ch; }
-.extremos { display: grid; gap: 24px; margin-top: 8px; }
-.ranking { list-style: none; margin-top: 8px; display: grid; }
-.ranking li { display: grid; grid-template-columns: 44px 1fr; padding: 12px 0; border-top: 1px solid var(--linea); line-height: 1.4; break-inside: avoid; }
-.ranking li > strong { font-size: 20px; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.ranking span { display: block; font-size: 15px; color: var(--tinta-2); }
 
 .seccion { display: grid; gap: 16px; }
 .seccion h2 { font-size: 22px; }
@@ -127,7 +124,7 @@
 .tablaVotos { border-collapse: separate; border-spacing: 0; font-size: 15px; }
 .tablaVotos th, .tablaVotos td { padding: 8px; border-bottom: 1px solid var(--linea); text-align: center; }
 .tablaVotos thead th { position: sticky; top: 0; z-index: 1; background: var(--papel); font-variant-numeric: tabular-nums; }
-.tablaVotos thead a { display: block; padding: 10px 4px; }
+.tablaVotos thead a { display: block; padding: 11px 4px; }
 .tablaVotos tr > :first-child { position: sticky; left: 0; width: 420px; min-width: 150px; padding-left: 16px; background: var(--papel); border-right: 1px solid var(--linea); text-align: left; font-weight: 400; line-height: 1.35; }
 .tablaVotos thead tr > :first-child { z-index: 2; font-weight: 600; }
 .tablaVotos td > span { display: grid; place-items: center; min-width: 64px; min-height: 30px; border-radius: 4px; font-weight: 600; }
@@ -153,7 +150,7 @@
 
 .participacion { list-style: none; display: grid; gap: 4px; }
 .participacion li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 16px; break-inside: avoid; }
-.participacion a { padding: 8px 0; }
+.participacion a { padding: 10px 0; }
 .participacion div { grid-column: 1 / -1; order: 1; height: 18px; border-radius: 4px; background: var(--fondo); }
 .participacion i { display: block; height: 100%; border-radius: 4px; background: var(--verde); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .participacion span { font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -178,6 +175,22 @@
 .delUnoAlCinco[open] { padding-bottom: 8px; }
 .delUnoAlCinco li { font-size: 15px; }
 
+/* Celular: los textos usan todo el ancho y los botones forman dos columnas parejas. */
+@media (max-width: 479px) {
+  .acciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .acciones > :first-child, .acciones > :last-child:nth-child(even) { grid-column: 1 / -1; }
+  .acciones :global(.boton), .acciones :global(.boton-2) { justify-content: center; padding-inline: 8px; line-height: 1.25; text-align: center; }
+  .encuestas li, .tarjeta { padding: 16px; }
+  .fila, .voto { padding-inline: 16px; }
+  .fila { grid-template-columns: minmax(0, 1fr); }
+  .fila .promedio { display: flex; align-items: baseline; gap: 6px; text-align: left; }
+}
+@media (max-width: 359px) {
+  /* Hoja en papel: casillas más juntas para que las preguntas no corten palabras. */
+  .main.main article :is(th, td) { padding-inline: 2px; font-size: 13px; overflow-wrap: break-word; }
+  .main.main article :is(td, th:not([scope="row"], [colspan])) { width: 22px; }
+  .botonera :global(.boton-2) { padding-inline: 4px; font-size: 16px; }
+}
 @media (min-width: 700px) {
   .participacion li { grid-template-columns: 210px 1fr 130px; }
   .participacion div { grid-column: auto; order: 0; }
@@ -185,8 +198,7 @@
   .navegacion { grid-template-columns: 1fr auto; align-items: center; }
   .botonera { display: flex; flex-wrap: wrap; }
   .botonera :global(.boton-2) { padding-inline: 20px; }
-  .grupos, .extremos { grid-template-columns: 1fr 1fr; }
-  .extremos { gap: 40px; }
+  .grupos { grid-template-columns: 1fr 1fr; }
 }
 @media print {
   /* Una grilla que se corta entre hojas puede encimar sus filas. */
@@ -199,11 +211,11 @@
   .seccion h2, .seccion h3, .seccion .referencia { break-after: avoid; }
   .fila a { color: inherit; text-decoration: none; }
   .soloHojas .cabecera { display: none; }
-  .soloPapel { display: block; }
+  .soloPapel { display: block; margin-top: 8px; }
   .cartel { max-width: none; border: 0; padding: 20mm 0 0; gap: 7mm; font-size: 18pt; }
   .cartel > img:first-child { width: 34mm; height: 34mm; }
   .cartel h2 { font-size: 34pt; }
   .para { font-size: 22pt; }
-  .grupos, .extremos { grid-template-columns: 1fr 1fr; }
+  .grupos { grid-template-columns: 1fr 1fr; }
   .cartel .qr { max-width: 105mm; }
 }

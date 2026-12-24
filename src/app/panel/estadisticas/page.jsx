@@ -4,14 +4,16 @@ import { exigirSesion } from "@/lib/acceso";
 import { leerTodas } from "@/lib/base";
 import { PUBLICOS, encuestasDe } from "@/lib/encuestas";
 import { estadisticas, porcentajes } from "@/lib/resultados";
-import Marco, { SinBase, contar, decimal, intentar } from "../Marco";
+import Marco, { SinBase, decimal, intentar, personas } from "../Marco";
+import Preguntas from "../Preguntas";
 import { BarraVotos, Referencia, veredicto } from "../Satisfaccion";
 import { Participacion } from "../Votantes";
 import s from "../panel.module.css";
 
 export const metadata = { title: "Estadísticas" };
 
-const POCAS = 5;
+const POCAS = 10;
+const A_LA_VISTA = 3;
 
 export default async function Page() {
   await exigirSesion();
@@ -39,6 +41,10 @@ export default async function Page() {
             corresponde&quot; y las preguntas sin responder no cuentan. Hay mayoría cuando un grupo supera la mitad de los votos.
           </p>
           <p className={s.lectura}>
+            &quot;Hay que resolver&quot; es un promedio menor a 2,5, o más de la mitad de los votos en 1 o 2. &quot;Funciona bien&quot; es un
+            promedio de 3,5 o más. El resto es &quot;Se puede mejorar&quot;.
+          </p>
+          <p className={s.lectura}>
             El promedio va de 1 a 5 y cada encuesta completada pesa lo mismo, sin importar cuántas preguntas tenga.
           </p>
         </section>
@@ -53,13 +59,13 @@ function Tarjeta({ nombre, votos, respuestas, promedio }) {
     <section className={s.tarjeta}>
       <h2>{nombre}</h2>
       {p ? <>
-        <p className={s.tasa}><strong>{p.satisfechos}%</strong> de satisfacción</p>
+        <p className={s.tasa}><strong>{p.satisfechos}%</strong> satisfechos</p>
         <p className={s.veredicto}>{veredicto(votos)}</p>
         <BarraVotos votos={votos} />
         <Referencia votos={votos} />
         <p className={s.datos}>
-          Promedio: <strong>{decimal(promedio)}</strong> de 5. {contar(respuestas)}, {votos.total} votos.
-          {respuestas < POCAS && " Son pocas respuestas: tomalo como un primer dato."}
+          {respuestas === 1 ? "Participó" : "Participaron"} <strong>{personas(respuestas)}</strong>: {votos.satisfechos} de {votos.total} votos fueron 4 o 5. Promedio: <strong>{decimal(promedio)}</strong> de 5.
+          {respuestas < POCAS && " Es poca gente: tomalo como un primer dato."}
         </p>
       </> : <p>Todavía no hay respuestas.</p>}
     </section>
@@ -80,48 +86,34 @@ function Comparacion({ grupos: [a, b] }) {
   );
 }
 
-function Detalle({ id, nombre, filas, peores, mejores }) {
-  const conVotos = filas.filter((f) => f.votos.total).toSorted((x, y) => x.votos.satisfechos / x.votos.total - y.votos.satisfechos / y.votos.total);
+function Detalle({ id, nombre, filas, puntuadas, grupos }) {
   const sinVotos = filas.filter((f) => !f.votos.total);
+  const varias = filas.length > 1;
   return (
-    <section className={s.seccion}>
-      <h2>{nombre}: encuesta por encuesta</h2>
-      <Referencia />
-      <ul className={s.filas}>
-        {conVotos.map((f) => (
-          <li key={f.encuesta.slug} className={s.fila}>
-            <div>
-              <h3><Link href={`/panel/${id}/${f.encuesta.slug}`}>{f.encuesta.nombre}</Link></h3>
-              <p>{veredicto(f.votos)}. {contar(f.respuestas)}.</p>
-            </div>
-            <p className={s.promedio}><strong>{decimal(f.promedio)}</strong> de 5</p>
-            <div className={s.ancha}><BarraVotos votos={f.votos} /></div>
-          </li>
-        ))}
-      </ul>
-      {sinVotos.length > 0 && <p className={s.datos}>Sin respuestas todavía: {sinVotos.map((f) => f.encuesta.nombre).join(", ")}.</p>}
-      <div className={s.extremos}>
-        <Ranking titulo="Lo que más hay que mejorar" filas={peores} vacio="Ninguna pregunta promedia menos de 3,5." />
-        <Ranking titulo="Lo mejor valorado" filas={mejores} vacio="Ninguna pregunta llega a 3,5 de promedio." />
-      </div>
-    </section>
-  );
-}
-
-function Ranking({ titulo, filas, vacio }) {
-  return (
-    <div>
-      <h3>{titulo}</h3>
-      {filas.length ? (
-        <ol className={s.ranking}>
-          {filas.map((f) => (
-            <li key={`${f.encuesta.slug}-${f.id}`}>
-              <strong>{decimal(f.promedio)}</strong>
-              <div>{f.resumen ?? f.texto}<span>{f.encuesta.nombre}. {contar(f.total)}.</span></div>
+    <>
+      {varias && <section className={s.seccion}>
+        <h2>{nombre}: qué encuesta atender primero</h2>
+        <Referencia />
+        <ol className={s.filas}>
+          {puntuadas.map((f) => (
+            <li key={f.encuesta.slug} className={s.fila}>
+              <div>
+                <h3><Link href={`/panel/${id}/${f.encuesta.slug}`}>{f.encuesta.nombre}</Link></h3>
+                <p><strong className={s[`n${f.nivel}`]}>{f.grupo.titulo}.</strong> {f.respuestas === 1 ? "Participó" : "Participaron"} {personas(f.respuestas)}.</p>
+              </div>
+              <p className={s.promedio}><strong>{porcentajes(f.votos).satisfechos}%</strong> <span>satisfechos</span></p>
+              <div className={s.ancha}><BarraVotos votos={f.votos} /></div>
             </li>
           ))}
         </ol>
-      ) : <p className={s.datos}>{vacio}</p>}
-    </div>
+        {sinVotos.length > 0 && <p className={s.datos}>Sin votos todavía: {sinVotos.map((f) => f.encuesta.nombre).join(", ")}.</p>}
+      </section>}
+      <section className={s.seccion}>
+        <h2>{nombre}: qué resolver primero</h2>
+        <p className={s.lectura}>{varias && "Son las preguntas de todas las encuestas juntas. "}En cada grupo aparece primero lo que votó más gente.</p>
+        {!varias && <Referencia />}
+        <Preguntas grupos={grupos} prefijo={`${id}-`} limite={A_LA_VISTA} />
+      </section>
+    </>
   );
 }

@@ -4,26 +4,42 @@ import { BarraVotos, Referencia } from "./Satisfaccion";
 import s from "./panel.module.css";
 
 // Las preguntas puntuadas en tres grupos, para saber de un vistazo qué atender primero.
-export default function Preguntas({ grupos }) {
+// `prefijo` separa los enlaces si hay más de una lista en la página. Con `limite`, el resto de cada grupo se despliega.
+export default function Preguntas({ grupos, prefijo = "", limite = Infinity }) {
   return (
     <>
       <ul className={s.semaforo}>
         {GRUPOS.map(({ id, titulo, color }) => {
           const n = grupos[id].length;
           const dentro = <><strong className={s[color]}>{n}</strong>{titulo}</>;
-          return <li key={id}>{n ? <a href={`#${id}`}>{dentro}</a> : <span>{dentro}</span>}</li>;
+          return <li key={id}>{n ? <a href={`#${prefijo}${id}`}>{dentro}</a> : <span>{dentro}</span>}</li>;
         })}
       </ul>
-      <Referencia />
-      {GRUPOS.filter(({ id }) => grupos[id].length).map(({ id, titulo }) => (
-        <div key={id} id={id} className={s.grupoPreguntas}>
-          <h3>{titulo}</h3>
-          <ol className={s.filas}>{grupos[id].map((f) => <Pregunta key={f.id} f={f} buena={id === "bien"} />)}</ol>
-        </div>
-      ))}
+      {!prefijo && <Referencia />}
+      {GRUPOS.filter(({ id }) => grupos[id].length).map(({ id, titulo }) => {
+        const resto = grupos[id].slice(limite);
+        const mas = resto.length === 1 ? "1 pregunta más" : `${resto.length} preguntas más`;
+        return (
+          <div key={id} id={prefijo + id} className={s.grupoPreguntas}>
+            <h3>{titulo}</h3>
+            <Lista filas={grupos[id].slice(0, limite)} buena={id === "bien"} />
+            {resto.length > 0 && <>
+              <details className={`${s.masFichas} no-imprimir`}>
+                <summary>Ver {mas}<span className="oculto"> en {titulo}</span></summary>
+                <Lista filas={resto} buena={id === "bien"} />
+              </details>
+              <p className={s.soloPapel}>Hay {mas} en el panel.</p>
+            </>}
+          </div>
+        );
+      })}
     </>
   );
 }
+
+const Lista = ({ filas, buena }) => (
+  <ol className={s.filas}>{filas.map((f) => <Pregunta key={`${f.encuesta?.slug}-${f.id}`} f={f} buena={buena} />)}</ol>
+);
 
 function Pregunta({ f, buena }) {
   const { votos, total, cuenta } = f;
@@ -32,6 +48,7 @@ function Pregunta({ f, buena }) {
     <li className={s.fila}>
       <div>
         <h4>{f.resumen ?? f.texto}</h4>
+        {f.encuesta && <p>{f.encuesta.nombre}</p>}
         <p>
           <strong className={s[`n${f.nivel}`]}>{f.nombreNivel}.</strong>{" "}
           {n ? `${n} de ${personas(total)} ${n === 1 ? "votó" : "votaron"}` : `De ${personas(total)}, nadie votó`} {buena ? "4 o 5" : "1 o 2"}.

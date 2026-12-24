@@ -13,4 +13,6 @@
 }
 .pestanas a:hover { color: var(--verde); background: var(--verde-claro); }
 .pestanas a[aria-current] { color: var(--verde); border-color: var(--verde); font-weight: 600; }
+/* Cuatro solapas no entran en una fila: dos y dos. */
+@media (max-width: 379px) { .pestanas:has(a:nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; } }
 @media (min-width: 700px) { .pestanas a { flex: none; padding-inline: 20px; font-size: 18px; } }

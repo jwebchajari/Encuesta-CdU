@@ -21,6 +21,9 @@ export function participacion(encuesta, r) {
 // Promedio de una pregunta puntuada. En la escala de 1 a 5 el 0 es "N/C" y no cuenta; en la de 0 a 10, sí.
 export const promedioDeItem = (item, respuestas) => media(respuestas.map((r) => r[item.id]).filter((v) => v >= (esDeCinco(item) ? 1 : 0)));
 
+// Un promedio intermedio no puede tapar que la mayoría está disconforme.
+const nivelDe = (promedio, mayoriaBaja) => (mayoriaBaja ? Math.min(Math.round(promedio), 2) : Math.round(promedio));
+
 // Preguntas de 1 a 5 con al menos una respuesta, de la más urgente a la mejor.
 export function resumirEscalas(items, respuestas) {
   return items
@@ -31,8 +34,7 @@ export function resumirEscalas(items, respuestas) {
       const total = valores.length;
       const promedio = media(valores);
       const mayoriaBaja = total > 0 && (cuenta[0] + cuenta[1]) / total > 0.5;
-      // Un promedio intermedio no puede tapar que la mayoría está disconforme.
-      const nivel = mayoriaBaja ? Math.min(Math.round(promedio), 2) : Math.round(promedio);
+      const nivel = nivelDe(promedio, mayoriaBaja);
       return { ...item, cuenta, total, promedio, mayoriaBaja, nivel, nombreNivel: NIVELES[nivel - 1] };
     })
     .filter((f) => f.total)
@@ -102,33 +104,43 @@ export const GRUPOS = [
 ];
 
 // Las preguntas de 1 a 5 repartidas en GRUPOS; en cada uno, primero la que tiene menos gente satisfecha.
-export function agruparPreguntas(items, respuestas) {
-  const filas = resumirEscalas(items, respuestas).map((f) => {
+export const agruparPreguntas = (items, respuestas) => repartir(conVotos(items, respuestas));
+
+const grupoDe = (nivel) => GRUPOS.findLast((g) => nivel >= g.desde);
+const menosSatisfechos = (x, y) => x.votos.satisfechos / x.votos.total - y.votos.satisfechos / y.votos.total || x.promedio - y.promedio;
+const conVotos = (items, respuestas) =>
+  resumirEscalas(items, respuestas).map((f) => {
     const [a, b, c, d, e] = f.cuenta;
     return { ...f, votos: { satisfechos: d + e, neutros: c, insatisfechos: a + b, total: f.total } };
   });
-  filas.sort((x, y) => x.votos.satisfechos / x.total - y.votos.satisfechos / y.total || x.promedio - y.promedio);
-  return Object.fromEntries(GRUPOS.map(({ id }) => [id, filas.filter((f) => GRUPOS.findLast((g) => f.nivel >= g.desde).id === id)]));
-}
+const repartir = (filas) => {
+  const orden = filas.toSorted(menosSatisfechos);
+  return Object.fromEntries(GRUPOS.map(({ id }) => [id, orden.filter((f) => grupoDe(f.nivel).id === id)]));
+};
 
 // Junta todas las encuestas de un público. `todas` es { slug: [respuestas] }.
 export function estadisticas(encuestas, todas) {
   const filas = encuestas.map((encuesta) => {
     const respuestas = todas[encuesta.slug] ?? [];
-    return { encuesta, respuestas: respuestas.length, votos: contarVotos(encuesta, respuestas), promedio: promedioGeneral(encuesta, respuestas) };
+    const votos = contarVotos(encuesta, respuestas);
+    const promedio = promedioGeneral(encuesta, respuestas);
+    const nivel = votos.total ? nivelDe(promedio, mayoria(votos) === "insatisfechos") : null;
+    const preguntas = conVotos(todosLosItems(encuesta), respuestas).map((p) => ({ ...p, encuesta }));
+    return { encuesta, respuestas: respuestas.length, votos, promedio, nivel, grupo: nivel && grupoDe(nivel), preguntas };
   });
   const votos = { satisfechos: 0, neutros: 0, insatisfechos: 0, total: 0 };
   for (const f of filas) for (const k in votos) votos[k] += f.votos[k];
-  const preguntas = encuestas
-    .flatMap((e) => resumirEscalas(todosLosItems(e), todas[e.slug] ?? []).map((p) => ({ ...p, encuesta: e })))
-    .toSorted((a, b) => a.promedio - b.promedio);
+  // Entre varias encuestas, primero lo que tiene más gente disconforme: 1 de 1 no va antes que 25 de 41.
+  const { resolver, mejorar, bien } = repartir(filas.flatMap((f) => f.preguntas));
+  const masGente = (voto) => (x, y) => y.votos[voto] - x.votos[voto];
   return {
     filas,
+    // Las encuestas con votos, primero la que tiene menos satisfechos.
+    puntuadas: filas.filter((f) => f.votos.total).toSorted(menosSatisfechos),
+    grupos: { resolver: resolver.toSorted(masGente("insatisfechos")), mejorar: mejorar.toSorted(masGente("insatisfechos")), bien: bien.toReversed().toSorted(masGente("satisfechos")) },
     votos,
     respuestas: filas.reduce((a, f) => a + f.respuestas, 0),
     // Promedio de personas: cada encuesta completada pesa lo mismo, tenga 12 o 40 preguntas.
     promedio: media(encuestas.flatMap((e) => (todas[e.slug] ?? []).map((r) => promedioDe(e, r))).filter((x) => x !== null)),
-    peores: preguntas.filter((p) => p.promedio < 3.5).slice(0, 5),
-    mejores: preguntas.filter((p) => p.promedio >= 3.5).toReversed().slice(0, 5),
   };
 }

@@ -79,8 +79,9 @@ test("las estadísticas juntan encuestas y separan lo peor de lo mejor", () => {
   const e = estadisticas([buscar("uci"), buscar("guardia")], { uci: [{ p1: 5, p2: 1 }, { p1: 5 }], guardia: [{ p1: 4, a1: "x" }] });
   assert.deepEqual([e.respuestas, e.votos.total, e.votos.satisfechos], [3, 4, 3]);
   assert.equal(e.promedio, (3 + 5 + 4) / 3);
-  assert.deepEqual(e.peores.map((p) => [p.encuesta.slug, p.id]), [["uci", "p2"]]);
-  assert.deepEqual(e.mejores.map((p) => [p.encuesta.slug, p.id]), [["uci", "p1"], ["guardia", "p1"]]);
+  const ids = (g) => e.grupos[g].map((p) => [p.encuesta.slug, p.id]);
+  assert.deepEqual([ids("resolver"), ids("mejorar"), ids("bien")], [[["uci", "p2"]], [], [["uci", "p1"], ["guardia", "p1"]]]);
+  assert.deepEqual(e.puntuadas.map((f) => [f.encuesta.slug, f.grupo.id]), [["uci", "bien"], ["guardia", "bien"]]);
   assert.equal(estadisticas([buscar("uci")], {}).promedio, null);
 });
 
