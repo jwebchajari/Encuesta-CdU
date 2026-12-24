@@ -10,7 +10,25 @@ export const corto = (id) => id.slice(0, 8);
 const animo = (votos) => (votos.total ? veredicto(votos) : "No puntuó ninguna pregunta");
 
 // Una ficha por persona: su código al azar, cómo votó y cuánto respondió.
+// Con muchas, quedan a la vista las menos satisfechas y el resto se despliega.
+const A_LA_VISTA = 6;
 export function Fichas({ encuesta, respuestas, base }) {
+  const orden = respuestas.map((r) => [promedioDe(encuesta, r) ?? 6, r]).toSorted((a, b) => a[0] - b[0]).map(([, r]) => r);
+  const resto = orden.slice(A_LA_VISTA);
+  return (
+    <>
+      <Grilla {...{ encuesta, base }} respuestas={orden.slice(0, A_LA_VISTA)} />
+      {resto.length > 0 && (
+        <details className={s.masFichas}>
+          <summary>Ver {resto.length === 1 ? "1 persona más" : `${resto.length} personas más`}</summary>
+          <Grilla {...{ encuesta, base }} respuestas={resto} />
+        </details>
+      )}
+    </>
+  );
+}
+
+function Grilla({ encuesta, respuestas, base }) {
   return (
     <ul className={s.fichas}>
       {respuestas.map((r) => {

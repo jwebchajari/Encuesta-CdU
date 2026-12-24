@@ -7,9 +7,10 @@ import Papel from "@/components/Papel";
 import { exigirSesion } from "@/lib/acceso";
 import { leerRespuestas } from "@/lib/base";
 import { NIVELES, PUBLICOS, buscar, todosLosItems } from "@/lib/encuestas";
-import { contarVotos, promedioGeneral, recomendacion, resumirEscalas, resumirOpciones } from "@/lib/resultados";
+import { agruparPreguntas, contarVotos, promedioGeneral, recomendacion, resumirOpciones } from "@/lib/resultados";
 import Marco, { SinBase, contar, decimal, intentar, personas } from "../../Marco";
 import { BarraVotos, Referencia, veredicto } from "../../Satisfaccion";
+import Preguntas from "../../Preguntas";
 import { Fichas } from "../../Votantes";
 import s from "../../panel.module.css";
 
@@ -44,7 +45,6 @@ export default async function Page({ params }) {
 
 function Resumen({ encuesta, respuestas, base }) {
   const items = todosLosItems(encuesta);
-  const filas = resumirEscalas(items, respuestas);
   const opciones = resumirOpciones(items, respuestas);
   const reco = recomendacion(items, respuestas);
   const votos = contarVotos(encuesta, respuestas);
@@ -53,7 +53,7 @@ function Resumen({ encuesta, respuestas, base }) {
     <>
       <section className={`${s.seccion} no-imprimir`}>
         <h2>{respuestas.length === 1 ? "Participó" : "Participaron"} {personas(respuestas.length)}</h2>
-        <p className={s.lectura}>Cada ficha es una persona, con un ID al azar: no se sabe quién es ni cuándo respondió. Tocala para ver qué votó en cada pregunta y cuáles dejó sin votar.</p>
+        <p className={s.lectura}>Cada ficha es una persona, con un ID al azar: no se sabe quién es ni cuándo respondió. Tocala para ver qué votó en cada pregunta y cuáles dejó sin votar. Van de la menos satisfecha a la más satisfecha.</p>
         <Referencia />
         <Fichas encuesta={encuesta} respuestas={respuestas} base={base} />
       </section>
@@ -66,27 +66,10 @@ function Resumen({ encuesta, respuestas, base }) {
         <p className={s.datos}>{contar(respuestas.length)}. Promedio general: <strong>{decimal(promedioGeneral(encuesta, respuestas))}</strong> de 5.</p>
       </section>
 
-      {filas.length > 0 && (
+      {votos.total > 0 && (
         <section className={s.seccion}>
-          <h2>De lo más urgente a lo mejor puntuado</h2>
-          <ul className={s.referencia}>
-            {[1, 2, 3, 4, 5].map((v) => <li key={v}><span className={s[`b${v}`]} />Respondió {v}</li>)}
-          </ul>
-          <ol className={s.filas}>
-            {filas.map((f) => (
-              <li key={f.id} className={s.fila}>
-                <div>
-                  <h3>{f.resumen ?? f.texto}</h3>
-                  <p><strong className={s[`n${f.nivel}`]}>{f.nombreNivel}.</strong>{f.mayoriaBaja && " Más de la mitad respondió 1 o 2."}</p>
-                </div>
-                <p className={s.promedio}><strong>{decimal(f.promedio)}</strong> de 5</p>
-                <div className={s.barra} aria-hidden="true">
-                  {f.cuenta.map((c, i) => c > 0 && <span key={i} className={s[`b${i + 1}`]} style={{ flexGrow: c }}>{c}</span>)}
-                </div>
-                <p className="oculto">{f.cuenta.map((c, i) => `Respondió ${i + 1}: ${c}`).join(", ")}</p>
-              </li>
-            ))}
-          </ol>
+          <h2>Qué resolver primero</h2>
+          <Preguntas grupos={agruparPreguntas(items, respuestas)} />
         </section>
       )}
 

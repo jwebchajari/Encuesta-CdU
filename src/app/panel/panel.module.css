@@ -157,7 +157,26 @@
 .participacion div { grid-column: 1 / -1; order: 1; height: 18px; border-radius: 4px; background: var(--fondo); }
 .participacion i { display: block; height: 100%; border-radius: 4px; background: var(--verde); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .participacion span { font-weight: 600; font-variant-numeric: tabular-nums; }
+.participacion b { font-weight: 400; }
+.participacion .b1 { background: #e07b39; }
+.participacion .b2 { background: #f5cdb0; }
+.participacion .b3 { background: #aebbb2; }
+.participacion .b4 { background: #a8d0ae; }
 .soloPapel { display: none; }
+
+.semaforo { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.semaforo li > * { height: 100%; padding: 12px 8px; display: grid; justify-items: center; align-content: start; gap: 8px; background: var(--papel); border: 1px solid var(--linea); border-radius: 12px; color: var(--tinta); font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; }
+.semaforo a:hover { border-color: var(--verde); }
+.semaforo strong { min-width: 64px; padding: 4px 12px; border-radius: 8px; font-size: 30px; line-height: 1.2; }
+.grupoPreguntas { display: grid; gap: 10px; margin-top: 8px; scroll-margin-top: 16px; }
+.seccion .grupoPreguntas h3 { font-size: 20px; }
+.fila h4 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.4; }
+.fila .promedio span { display: block; text-align: right; }
+.fila .promedio { text-align: right; }
+.delUnoAlCinco summary, .masFichas summary { padding: 11px 0; color: var(--verde); cursor: pointer; }
+.masFichas summary { font-weight: 600; }
+.delUnoAlCinco[open] { padding-bottom: 8px; }
+.delUnoAlCinco li { font-size: 15px; }
 
 @media (min-width: 700px) {
   .participacion li { grid-template-columns: 210px 1fr 130px; }
@@ -171,7 +190,10 @@
 }
 @media print {
   /* Una grilla que se corta entre hojas puede encimar sus filas. */
-  .main, .seccion { display: block; }
+  .main, .seccion, .grupoPreguntas, .filas { display: block; }
+  .grupoPreguntas ol { margin-top: 8px; }
+  .semaforo { break-inside: avoid; }
+  .fila { padding-block: 10px; }
   .main { max-width: none; padding: 0; }
   .main > * + *, .seccion > * + * { margin-top: 14px; }
   .seccion h2, .seccion h3, .seccion .referencia { break-after: avoid; }

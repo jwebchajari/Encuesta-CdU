@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { ENCUESTAS, MAX_TEXTO, buscar, itemsDe, todosLosItems, validarEnvio } from "./encuestas.js";
 import { existsSync, readFileSync } from "node:fs";
 import { HOJAS, huella } from "./huella.js";
-import { contarVotos, estadisticas, mayoria, participacion, porcentajes, promedioDe, promedioDeItem, recomendacion, resumirEscalas, resumirOpciones } from "./resultados.js";
+import { agruparPreguntas, contarVotos, estadisticas, mayoria, participacion, porcentajes, promedioDe, promedioDeItem, recomendacion, resumirEscalas, resumirOpciones } from "./resultados.js";
 
 const id = "3b241101-e2bb-4255-8caf-4136c566a962";
 const cuenta = (e, tipo, sector) => itemsDe(e, sector).filter((i) => i.tipo === tipo).length;
@@ -101,4 +101,13 @@ test("por persona se sabe qué votó y qué dejó sin votar", () => {
   assert.deepEqual(participacion(g, { sector: "Farmacia", [una.id]: 0 }), { votadas: 1, total: itemsDe(g, "Farmacia").length - 1 });
   assert.equal(promedioDeItem(itemsDe(e)[0], [{ p1: 2 }, { p1: 4 }, {}]), 3);
   assert.equal(promedioDeItem(itemsDe(e)[0], [{}]), null);
+});
+
+test("las preguntas se agrupan en resolver, mejorar y funciona bien", () => {
+  const e = buscar("uci");
+  // p1: todos mal. p2: promedio 2,6 pero la mayoría votó 2. p3: todo 3. p4: bien.
+  const r = [{ p1: 1, p2: 2, p3: 3, p4: 5 }, { p1: 2, p2: 2, p3: 3, p4: 4 }, { p1: 1, p2: 4, p3: 3, p4: 5 }];
+  const g = agruparPreguntas(itemsDe(e), r);
+  assert.deepEqual([g.resolver, g.mejorar, g.bien].map((x) => x.map((f) => f.id)), [["p1", "p2"], ["p3"], ["p4"]]);
+  assert.deepEqual(g.resolver[1].votos, { satisfechos: 1, neutros: 0, insatisfechos: 2, total: 3 });
 });

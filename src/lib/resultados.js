@@ -94,6 +94,23 @@ export function mayoria(v) {
   return "ninguna";
 }
 
+// Qué hacer con cada pregunta, según su nivel (1 a 5).
+export const GRUPOS = [
+  { id: "resolver", titulo: "Hay que resolver", color: "insatisfechos", desde: 1 },
+  { id: "mejorar", titulo: "Se puede mejorar", color: "neutros", desde: 3 },
+  { id: "bien", titulo: "Funciona bien", color: "satisfechos", desde: 4 },
+];
+
+// Las preguntas de 1 a 5 repartidas en GRUPOS; en cada uno, primero la que tiene menos gente satisfecha.
+export function agruparPreguntas(items, respuestas) {
+  const filas = resumirEscalas(items, respuestas).map((f) => {
+    const [a, b, c, d, e] = f.cuenta;
+    return { ...f, votos: { satisfechos: d + e, neutros: c, insatisfechos: a + b, total: f.total } };
+  });
+  filas.sort((x, y) => x.votos.satisfechos / x.total - y.votos.satisfechos / y.total || x.promedio - y.promedio);
+  return Object.fromEntries(GRUPOS.map(({ id }) => [id, filas.filter((f) => GRUPOS.findLast((g) => f.nivel >= g.desde).id === id)]));
+}
+
 // Junta todas las encuestas de un público. `todas` es { slug: [respuestas] }.
 export function estadisticas(encuestas, todas) {
   const filas = encuestas.map((encuesta) => {
