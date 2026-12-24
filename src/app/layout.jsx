@@ -3,7 +3,8 @@ import "./globals.css";
 
 const fuente = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--fuente", display: "swap" });
 
-const sitio = process.env.NEXT_PUBLIC_SITE_URL;
+const enVercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const sitio = process.env.NEXT_PUBLIC_SITE_URL || (enVercel && `https://${enVercel}`);
 const titulo = "Encuestas anónimas | Clínica de la Unión";
 const descripcion = "Contanos tu experiencia en la clínica. No pedimos nombre ni documento.";
 
@@ -12,7 +13,8 @@ export const metadata = {
   title: { default: titulo, template: "%s | Clínica de la Unión" },
   description: descripcion,
   // Se llega por QR o por link: no tiene que aparecer en buscadores.
-  robots: { index: false, follow: false },
+  // Solo a buscadores: un `noindex` general también lo leen los robots que arman la vista previa de los links.
+  other: { googlebot: "noindex, nofollow", bingbot: "noindex, nofollow" },
   openGraph: { siteName: "Clínica de la Unión", type: "website", locale: "es_AR" },
   twitter: { card: "summary_large_image" },
 };

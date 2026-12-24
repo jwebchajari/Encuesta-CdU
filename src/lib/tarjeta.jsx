@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-export const TAMANO = { width: 1200, height: 630 };
+const TAMANO = { width: 1200, height: 630 };
 
 export async function tarjeta(titulo, bajada) {
   const logo = `data:image/png;base64,${await readFile(join(process.cwd(), "public/logo.png"), "base64")}`;

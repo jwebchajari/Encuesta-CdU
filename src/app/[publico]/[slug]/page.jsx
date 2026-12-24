@@ -3,14 +3,14 @@ import Encuesta from "@/components/Encuesta";
 import Pie from "@/components/Pie";
 import s from "@/components/encuesta.module.css";
 import { ENCUESTAS, buscar } from "@/lib/encuestas";
+import { metadatosVista } from "@/lib/vistas";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => ENCUESTAS.map(({ publico, slug }) => ({ publico, slug }));
 
 export async function generateMetadata({ params }) {
-  const { titulo, publico } = buscar((await params).slug);
-  const datos = publico === "pacientes" ? "nombre, documento ni habitación" : "nombre, legajo, matrícula ni turno";
-  return { title: titulo, description: `Es totalmente anónima: no pedimos ${datos}.` };
+  const { publico, slug } = await params;
+  return { title: buscar(slug).titulo, ...metadatosVista(`/${publico}/${slug}`) };
 }
 
 export default async function Page({ params }) {

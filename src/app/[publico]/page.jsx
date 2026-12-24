@@ -6,13 +6,14 @@ import Pestanas from "@/components/Pestanas";
 import Pie from "@/components/Pie";
 import s from "@/components/encuesta.module.css";
 import { PUBLICOS, encuestasDe, itemsDe } from "@/lib/encuestas";
+import { metadatosVista } from "@/lib/vistas";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => Object.keys(PUBLICOS).map((publico) => ({ publico }));
 
 export async function generateMetadata({ params }) {
-  const { titulo, ayuda } = PUBLICOS[(await params).publico];
-  return { title: titulo, description: `${ayuda} Es anónima: no pedimos nombre ni documento.` };
+  const { publico } = await params;
+  return { title: PUBLICOS[publico].titulo, ...metadatosVista(`/${publico}`) };
 }
 
 export default async function Page({ params }) {
