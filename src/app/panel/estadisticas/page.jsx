@@ -6,6 +6,7 @@ import { PUBLICOS, encuestasDe } from "@/lib/encuestas";
 import { estadisticas, porcentajes } from "@/lib/resultados";
 import Marco, { SinBase, contar, decimal, intentar } from "../Marco";
 import { BarraVotos, Referencia, veredicto } from "../Satisfaccion";
+import { Participacion } from "../Votantes";
 import s from "../panel.module.css";
 
 export const metadata = { title: "Estadísticas" };
@@ -22,6 +23,12 @@ export default async function Page() {
       {!grupos && <SinBase />}
       {grupos && !hay && <p>Todavía no hay respuestas. Cuando lleguen, acá vas a ver si la mayoría de los votos son satisfechos o insatisfechos.</p>}
       {hay && <>
+        <section className={s.tarjeta}>
+          <h2>¿Cuántas personas participaron?</h2>
+          <p className={s.tasa}><strong>{grupos.reduce((a, g) => a + g.respuestas, 0)}</strong> en total. {grupos.map((g) => `${g.nombre}: ${g.respuestas}`).join(". ")}.</p>
+          <Participacion filas={grupos.flatMap((g) => g.filas.map((f) => ({ nombre: f.encuesta.nombre, personas: f.respuestas, href: `/panel/${g.id}/${f.encuesta.slug}` })))} />
+          <p className={`${s.datos} no-imprimir`}>Tocá una encuesta para ver qué votó cada persona.</p>
+        </section>
         <div className={s.grupos}>{grupos.map((g) => <Tarjeta key={g.id} {...g} />)}</div>
         <Comparacion grupos={grupos} />
         {grupos.filter((g) => g.votos.total).map((g) => <Detalle key={g.id} {...g} />)}

@@ -7,9 +7,10 @@ import Papel from "@/components/Papel";
 import { exigirSesion } from "@/lib/acceso";
 import { leerRespuestas } from "@/lib/base";
 import { NIVELES, PUBLICOS, buscar, todosLosItems } from "@/lib/encuestas";
-import { contarVotos, promedioDe, promedioGeneral, recomendacion, resumirEscalas, resumirOpciones } from "@/lib/resultados";
-import Marco, { SinBase, contar, decimal, intentar } from "../../Marco";
+import { contarVotos, promedioGeneral, recomendacion, resumirEscalas, resumirOpciones } from "@/lib/resultados";
+import Marco, { SinBase, contar, decimal, intentar, personas } from "../../Marco";
 import { BarraVotos, Referencia, veredicto } from "../../Satisfaccion";
+import { Fichas } from "../../Votantes";
 import s from "../../panel.module.css";
 
 export const metadata = { title: "Resultados" };
@@ -26,7 +27,7 @@ export default async function Page({ params }) {
       acciones={<>
         {respuestas?.length > 0 && <>
           <Imprimir>Imprimir resumen</Imprimir>
-          <Link className="boton-2" href={`${base}/respuestas`}>Ver encuestas resueltas</Link>
+          <Link className="boton-2" href={`${base}/respuestas`}>Ver todos los votos</Link>
         </>}
         <Link className="boton-2" href={`/panel/${publico}/qr?encuesta=${slug}`}><Icono nombre="qr" />Cartel QR</Link>
         <Compartir ruta={`/${publico}/${slug}`} titulo={encuesta.titulo} />
@@ -50,7 +51,15 @@ function Resumen({ encuesta, respuestas, base }) {
   const textos = items.filter((i) => i.tipo === "texto").map((i) => ({ ...i, dichos: respuestas.filter((r) => r[i.id]) }));
   return (
     <>
+      <section className={`${s.seccion} no-imprimir`}>
+        <h2>{respuestas.length === 1 ? "Participó" : "Participaron"} {personas(respuestas.length)}</h2>
+        <p className={s.lectura}>Cada ficha es una persona, con un ID al azar: no se sabe quién es ni cuándo respondió. Tocala para ver qué votó en cada pregunta y cuáles dejó sin votar.</p>
+        <Referencia />
+        <Fichas encuesta={encuesta} respuestas={respuestas} base={base} />
+      </section>
+
       <section className={s.tarjeta}>
+        <p className={s.datos}>Resultado general</p>
         <h2>{veredicto(votos)}</h2>
         <BarraVotos votos={votos} />
         {votos.total > 0 && <Referencia votos={votos} />}
@@ -108,19 +117,6 @@ function Resumen({ encuesta, respuestas, base }) {
             {t.dichos.length ? <ul>{t.dichos.map((r) => <li key={r.id}>{r[t.id]}</li>)}</ul> : <p>Nadie respondió esta pregunta todavía.</p>}
           </div>
         ))}
-      </section>
-
-      <section className={`${s.seccion} no-imprimir`}>
-        <h2>Encuestas resueltas</h2>
-        <p>Cada una tiene un código al azar. No hay forma de saber quién la completó ni cuándo.</p>
-        <ul className={s.resueltas}>
-          {respuestas.map((r) => (
-            <li key={r.id}>
-              <Link href={`${base}/respuestas?id=${r.id}`}>{r.id.slice(0, 8)}</Link>
-              <span>{r.sector && `${r.sector}. `}Promedio: {decimal(promedioDe(encuesta, r))}</span>
-            </li>
-          ))}
-        </ul>
       </section>
 
       <section className={s.seccion}>

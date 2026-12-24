@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { ENCUESTAS, MAX_TEXTO, buscar, itemsDe, todosLosItems, validarEnvio } from "./encuestas.js";
 import { existsSync, readFileSync } from "node:fs";
 import { HOJAS, huella } from "./huella.js";
-import { contarVotos, estadisticas, mayoria, porcentajes, promedioDe, recomendacion, resumirEscalas, resumirOpciones } from "./resultados.js";
+import { contarVotos, estadisticas, mayoria, participacion, porcentajes, promedioDe, promedioDeItem, recomendacion, resumirEscalas, resumirOpciones } from "./resultados.js";
 
 const id = "3b241101-e2bb-4255-8caf-4136c566a962";
 const cuenta = (e, tipo, sector) => itemsDe(e, sector).filter((i) => i.tipo === tipo).length;
@@ -89,4 +89,16 @@ test("los PDF en papel están al día (si falla: npm run build && npm run papel)
   assert.equal(new Set(HOJAS.map((h) => h.archivo)).size, HOJAS.length);
   for (const h of HOJAS) assert.ok(existsSync(new URL("public" + h.archivo, raiz)), h.archivo);
   assert.equal(readFileSync(new URL("public/papel/huella.txt", raiz), "utf8").trim(), huella(raiz));
+});
+
+test("por persona se sabe qué votó y qué dejó sin votar", () => {
+  const e = buscar("enfermeria");
+  const total = itemsDe(e).length;
+  assert.deepEqual(participacion(e, { p1: 4, p2: 1, a1: "hola" }), { votadas: 3, total });
+  const g = buscar("general");
+  // El sector no cuenta como pregunta y el "No corresponde" sí es una respuesta.
+  const una = itemsDe(g, "Farmacia").find((i) => i.escala?.some((x) => x.valor === 0));
+  assert.deepEqual(participacion(g, { sector: "Farmacia", [una.id]: 0 }), { votadas: 1, total: itemsDe(g, "Farmacia").length - 1 });
+  assert.equal(promedioDeItem(itemsDe(e)[0], [{ p1: 2 }, { p1: 4 }, {}]), 3);
+  assert.equal(promedioDeItem(itemsDe(e)[0], [{}]), null);
 });

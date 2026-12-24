@@ -42,4 +42,5 @@ export async function intentar(leer) {
 
 const formato = new Intl.NumberFormat("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export const decimal = (n) => (n === null ? "Sin puntaje" : formato.format(n));
+export const personas = (n) => (n === 1 ? "1 persona" : `${n} personas`);
 export const contar = (n) => (n === 1 ? "1 respuesta" : `${n} respuestas`);

@@ -1,4 +1,4 @@
-import { NIVELES, itemsDe, todosLosItems } from "./encuestas.js";
+import { NIVELES, contestada, itemsDe, todosLosItems } from "./encuestas.js";
 
 const media = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const esDeCinco = (item) => item.tipo === "escala" && item.escala.at(-1).valor <= 5;
@@ -11,6 +11,15 @@ export function promedioDe(encuesta, r) {
 export function promedioGeneral(encuesta, respuestas) {
   return media(respuestas.map((r) => promedioDe(encuesta, r)).filter((v) => v !== null));
 }
+
+// Cuántas preguntas respondió una persona, de las que le tocaban. El sector no es una pregunta: ubica.
+export function participacion(encuesta, r) {
+  const items = itemsDe(encuesta, r.sector).filter((i) => i.id !== "sector");
+  return { votadas: items.filter((i) => contestada(r[i.id])).length, total: items.length };
+}
+
+// Promedio de una pregunta puntuada. En la escala de 1 a 5 el 0 es "N/C" y no cuenta; en la de 0 a 10, sí.
+export const promedioDeItem = (item, respuestas) => media(respuestas.map((r) => r[item.id]).filter((v) => v >= (esDeCinco(item) ? 1 : 0)));
 
 // Preguntas de 1 a 5 con al menos una respuesta, de la más urgente a la mejor.
 export function resumirEscalas(items, respuestas) {

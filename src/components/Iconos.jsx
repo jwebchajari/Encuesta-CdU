@@ -6,6 +6,7 @@ const TRAZOS = {
   imprimir: <><path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5V11A2 2 0 0 1 5.500 9h13a2 2 0 0 1 2 2v4.500A1.500 1.500 0 0 1 19 17h-2" /><path d="M7 14h10v6H7z" /></>,
   qr: <><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><path d="M14 14h2.500v2.500M20 14v2m-6 4h2m2-1h2v1" /></>,
   celular: <><rect x="7" y="3" width="10" height="18" rx="2" /><path d="M11 18h2" /></>,
+  persona: <><circle cx="12" cy="8" r="4" /><path d="M4.5 20.500c.8-4 3.700-6 7.500-6s6.700 2 7.500 6" /></>,
   flecha: <path d="m9 5 7 7-7 7" />,
 };
 
