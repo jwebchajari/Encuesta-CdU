@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.vercel/
+.unslop-anything/
+.env*
+!.env.example
+*serviceAccount*.json
+*firebase-adminsdk*.json
+*-debug.log

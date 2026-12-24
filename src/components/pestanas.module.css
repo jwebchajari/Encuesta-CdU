@@ -1,0 +1,16 @@
+.pestanas { display: flex; border-bottom: 1px solid var(--linea); }
+.pestanas a {
+  flex: 1;
+  min-height: 52px;
+  display: grid;
+  place-items: center;
+  padding: 8px 20px;
+  margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
+  color: var(--tinta-2);
+  font-size: 18px;
+  text-decoration: none;
+}
+.pestanas a:hover { color: var(--verde); background: var(--verde-claro); }
+.pestanas a[aria-current] { color: var(--verde); border-color: var(--verde); font-weight: 600; }
+@media (min-width: 700px) { .pestanas a { flex: none; } }
