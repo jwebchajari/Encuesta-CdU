@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { buscar, contestada, itemsDe } from "@/lib/encuestas";
 import Campo from "./Campos";
-import Curva from "./Curva";
+import Compartir from "./Compartir";
+import Papel from "./Papel";
 import s from "./encuesta.module.css";
 
 // getRandomValues anda también sin https (por ejemplo, probando desde el celular en la red local).
@@ -103,6 +104,8 @@ export default function Encuesta({ slug, children }) {
         <p>Se guardó sin tu nombre y ya se suma a las demás. Los resultados se cotejan en conjunto.</p>
         <p>Si este equipo es compartido, limpiá la pantalla antes de dejarlo.</p>
         <button type="button" className="boton" onClick={otraPersona}>Limpiar para otra persona</button>
+        <h2>Pasale la encuesta a alguien más</h2>
+        <div className={s.botones}><Compartir ruta={`/${encuesta.publico}/${slug}`} titulo={encuesta.titulo} /></div>
       </main>
     );
   }
@@ -122,23 +125,26 @@ export default function Encuesta({ slug, children }) {
 
       {paso.escala && (
         <aside className={s.lateral} aria-labelledby="escala">
-          <h2 id="escala">Escala de valoración</h2>
-          <dl className={s.escala}>
-            {paso.escala.toSorted((a, b) => b.valor - a.valor).map((e) => (
-              <div key={e.valor}>
-                <dt><span>{e.corto}</span>{e.nombre}</dt>
-                {e.detalle && <dd>{e.detalle}</dd>}
-              </div>
-            ))}
-          </dl>
-          <figure className={s.planilla}>
-            <figcaption>Tus respuestas: {hechas} de {preguntas.length}</figcaption>
-            <Curva preguntas={preguntas} valores={r} ejes />
-          </figure>
+          <h2 id="escala">Qué significa cada número</h2>
+          <Significado escala={paso.escala} />
+          <div className={s.avance}>
+            <label htmlFor="avance">Respondiste {hechas} de {preguntas.length}</label>
+            <progress id="avance" max={preguntas.length} value={hechas} />
+          </div>
         </aside>
       )}
 
       <form className={s.form} onSubmit={avanzar} noValidate>
+        {paso.escala && (
+          <div className={s.consigna}>
+            <p>
+              Elegí un número del 1 al 5 en cada pregunta: <strong>1 es {nombreDe(paso.escala, 1)}</strong> y{" "}
+              <strong>5 es {nombreDe(paso.escala, 5)}</strong>.
+              {paso.escala.some((e) => e.valor === 0) && <> Si no te toca, marcá <strong>N/C</strong>.</>}
+            </p>
+            <details><summary>Qué significa cada número</summary><Significado escala={paso.escala} /></details>
+          </div>
+        )}
         {paso.bloques.map((b, i) => (
           <section key={b.titulo ?? i} className={s.parte}>
             {b.titulo && <h2>{b.titulo}</h2>}
@@ -184,14 +190,38 @@ export default function Encuesta({ slug, children }) {
             </button>
           </div>
         </div>
+
+        {(!encuesta.sectores || r.sector) && (
+          <section className={s.otras} aria-labelledby="otras">
+            <h2 id="otras">En papel o para compartir</h2>
+            <p className={s.nota}>Descargá la encuesta para completarla a mano{encuesta.sectores && ` (${r.sector})`}, o pasale el link a alguien.</p>
+            <div className={s.botones}>
+              <Papel encuesta={encuesta} sector={r.sector} />
+              <Compartir ruta={`/${encuesta.publico}/${slug}`} titulo={encuesta.titulo} />
+            </div>
+          </section>
+        )}
       </form>
 
       {paso.escala && (
         <div className={s.tira} aria-hidden="true">
           <span>{hechas} de {preguntas.length}</span>
-          <Curva preguntas={preguntas} valores={r} />
+          <progress max={preguntas.length} value={hechas} />
         </div>
       )}
     </main>
   );
 }
+
+const nombreDe = (escala, valor) => escala.find((e) => e.valor === valor).nombre.toLowerCase();
+
+const Significado = ({ escala }) => (
+  <dl className={s.escala}>
+    {escala.toSorted((a, b) => b.valor - a.valor).map((e) => (
+      <div key={e.valor}>
+        <dt><span>{e.corto}</span>{e.nombre}</dt>
+        {e.detalle && <dd>{e.detalle}</dd>}
+      </div>
+    ))}
+  </dl>
+);

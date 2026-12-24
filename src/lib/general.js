@@ -199,7 +199,7 @@ function pasos(sector) {
     { id: "C", titulo: "Parte C: La red entre sectores", escala: COORDINACION,
       nota: "¿Cómo funciona la coordinación diaria con cada sector? En tu propio sector, respondé por la coordinación interna del equipo.",
       bloques: [
-        { items: likert(RED, COORDINACION) },
+        { items: likert(RED, COORDINACION).map((i) => ({ ...i, resumen: `Coordinación con: ${i.texto}` })) },
         { items: [
           { id: "C2", tipo: "una", texto: "¿Con qué sector habría que mejorar primero la coordinación?", opciones: MEJORAR },
           { id: "C3", tipo: "varias", texto: "¿Qué suele fallar en esa coordinación? Podés marcar varias.", opciones: FALLAS },

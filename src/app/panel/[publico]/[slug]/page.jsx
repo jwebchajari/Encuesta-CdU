@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Compartir from "@/components/Compartir";
+import Icono from "@/components/Iconos";
 import Imprimir from "@/components/Imprimir";
+import Papel from "@/components/Papel";
 import { exigirSesion } from "@/lib/acceso";
 import { leerRespuestas } from "@/lib/base";
 import { NIVELES, PUBLICOS, buscar, todosLosItems } from "@/lib/encuestas";
-import { promedioDe, promedioGeneral, recomendacion, resumirEscalas, resumirOpciones } from "@/lib/resultados";
+import { contarVotos, promedioDe, promedioGeneral, recomendacion, resumirEscalas, resumirOpciones } from "@/lib/resultados";
 import Marco, { SinBase, contar, decimal, intentar } from "../../Marco";
+import { BarraVotos, Referencia, veredicto } from "../../Satisfaccion";
 import s from "../../panel.module.css";
 
 export const metadata = { title: "Resultados" };
@@ -19,9 +23,16 @@ export default async function Page({ params }) {
   const base = `/panel/${publico}/${slug}`;
   return (
     <Marco publico={publico} titulo={`Resultados: ${encuesta.nombre}`} volver={[`/panel/${publico}`, PUBLICOS[publico].nombre.toLowerCase()]}
-      acciones={respuestas?.length > 0 && <>
-        <Imprimir>Imprimir resumen</Imprimir>
-        <Link className="boton-2" href={`${base}/respuestas`}>Ver e imprimir las encuestas resueltas</Link>
+      acciones={<>
+        {respuestas?.length > 0 && <>
+          <Imprimir>Imprimir resumen</Imprimir>
+          <Link className="boton-2" href={`${base}/respuestas`}>Ver encuestas resueltas</Link>
+        </>}
+        <Link className="boton-2" href={`/panel/${publico}/qr?encuesta=${slug}`}><Icono nombre="qr" />Cartel QR</Link>
+        <Compartir ruta={`/${publico}/${slug}`} titulo={encuesta.titulo} />
+        {encuesta.sectores
+          ? <Link className="boton-2" href={`${base}/formulario`}><Icono nombre="descargar" />En papel</Link>
+          : <Papel encuesta={encuesta}>En papel</Papel>}
       </>}>
       {!respuestas ? <SinBase /> : respuestas.length ? <Resumen {...{ encuesta, respuestas, base }} /> : (
         <p>Todavía no hay respuestas. Compartí el <Link href={`/panel/${publico}/qr?encuesta=${slug}`}>QR de esta encuesta</Link> para empezar.</p>
@@ -35,10 +46,16 @@ function Resumen({ encuesta, respuestas, base }) {
   const filas = resumirEscalas(items, respuestas);
   const opciones = resumirOpciones(items, respuestas);
   const reco = recomendacion(items, respuestas);
+  const votos = contarVotos(encuesta, respuestas);
   const textos = items.filter((i) => i.tipo === "texto").map((i) => ({ ...i, dichos: respuestas.filter((r) => r[i.id]) }));
   return (
     <>
-      <p>{contar(respuestas.length)}. Promedio general: <strong>{decimal(promedioGeneral(encuesta, respuestas))}</strong> de 5.</p>
+      <section className={s.tarjeta}>
+        <h2>{veredicto(votos)}</h2>
+        <BarraVotos votos={votos} />
+        {votos.total > 0 && <Referencia votos={votos} />}
+        <p className={s.datos}>{contar(respuestas.length)}. Promedio general: <strong>{decimal(promedioGeneral(encuesta, respuestas))}</strong> de 5.</p>
+      </section>
 
       {filas.length > 0 && (
         <section className={s.seccion}>
@@ -50,7 +67,7 @@ function Resumen({ encuesta, respuestas, base }) {
             {filas.map((f) => (
               <li key={f.id} className={s.fila}>
                 <div>
-                  <h3>{f.texto}</h3>
+                  <h3>{f.resumen ?? f.texto}</h3>
                   <p><strong className={s[`n${f.nivel}`]}>{f.nombreNivel}.</strong>{f.mayoriaBaja && " Más de la mitad respondió 1 o 2."}</p>
                 </div>
                 <p className={s.promedio}><strong>{decimal(f.promedio)}</strong> de 5</p>

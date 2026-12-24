@@ -1,7 +1,10 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
+import Compartir from "@/components/Compartir";
+import Icono from "@/components/Iconos";
 import Imprimir from "@/components/Imprimir";
+import Papel from "@/components/Papel";
 import { exigirSesion } from "@/lib/acceso";
 import { PUBLICOS, buscar } from "@/lib/encuestas";
 import Marco from "../../Marco";
@@ -38,10 +41,12 @@ export default async function Page({ params, searchParams }) {
   const nombre = encuesta?.nombre ?? PUBLICOS[publico].nombre;
   return (
     <div className={s.soloHojas}>
-      <Marco publico={publico} titulo={`QR: ${nombre}`} volver={[`/panel/${publico}`, PUBLICOS[publico].nombre.toLowerCase()]}
+      <Marco publico={publico} titulo={`Cartel QR: ${nombre}`} volver={[`/panel/${publico}`, PUBLICOS[publico].nombre.toLowerCase()]}
         acciones={<>
           <Imprimir>Imprimir cartel</Imprimir>
-          <a className="boton-2" href={qr} download={`qr-${encuesta?.slug ?? publico}.png`}>Descargar QR</a>
+          <a className="boton-2" href={qr} download={`qr-${encuesta?.slug ?? publico}.png`}><Icono nombre="descargar" />Descargar QR</a>
+          <Compartir ruta={`/${publico}${encuesta ? `/${encuesta.slug}` : ""}`} titulo={encuesta?.titulo ?? `Encuestas para ${nombre.toLowerCase()} de la Clínica de la Unión`} />
+          {encuesta && !encuesta.sectores && <Papel encuesta={encuesta} />}
         </>}>
         {enEstaPc && (
           <p className={`${s.aviso} no-imprimir`} role="status">

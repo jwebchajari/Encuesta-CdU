@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ENCUESTAS, MAX_TEXTO, buscar, itemsDe, todosLosItems, validarEnvio } from "./encuestas.js";
-import { promedioDe, recomendacion, resumirEscalas, resumirOpciones } from "./resultados.js";
+import { existsSync, readFileSync } from "node:fs";
+import { HOJAS, huella } from "./huella.js";
+import { contarVotos, estadisticas, mayoria, porcentajes, promedioDe, recomendacion, resumirEscalas, resumirOpciones } from "./resultados.js";
 
 const id = "3b241101-e2bb-4255-8caf-4136c566a962";
 const cuenta = (e, tipo, sector) => itemsDe(e, sector).filter((i) => i.tipo === tipo).length;
@@ -61,4 +63,30 @@ test("N/C no cuenta en el promedio; opciones y recomendación se resumen", () =>
   assert.deepEqual(resumirEscalas(items, rs).map((f) => [f.id, f.promedio]), [["A2", 3]]);
   assert.equal(recomendacion(items, rs).indice, 0);
   assert.equal(resumirOpciones(items, rs).find((o) => o.id === "C3").cuenta.find(([o]) => o === "Trato")[1], 2);
+});
+
+test("la tasa de satisfacción cuenta votos, no N/C, y suma 100", () => {
+  const g = buscar("general");
+  assert.deepEqual(contarVotos(g, [{ sector: "Farmacia", A1: 0, A2: 5, A3: 3, FA1: 1, EN1: 5, D2: 10 }]), { satisfechos: 1, neutros: 1, insatisfechos: 1, total: 3 });
+  assert.deepEqual(porcentajes({ satisfechos: 1, neutros: 1, insatisfechos: 1, total: 3 }), { satisfechos: 34, neutros: 33, insatisfechos: 33 });
+  assert.equal(porcentajes({ satisfechos: 0, neutros: 0, insatisfechos: 0, total: 0 }), null);
+  assert.equal(mayoria({ satisfechos: 2, neutros: 1, insatisfechos: 1, total: 4 }), "ninguna");
+  assert.equal(mayoria({ satisfechos: 3, neutros: 1, insatisfechos: 1, total: 5 }), "satisfechos");
+  assert.equal(mayoria({ satisfechos: 0, neutros: 1, insatisfechos: 2, total: 3 }), "insatisfechos");
+});
+
+test("las estadísticas juntan encuestas y separan lo peor de lo mejor", () => {
+  const e = estadisticas([buscar("uci"), buscar("guardia")], { uci: [{ p1: 5, p2: 1 }, { p1: 5 }], guardia: [{ p1: 4, a1: "x" }] });
+  assert.deepEqual([e.respuestas, e.votos.total, e.votos.satisfechos], [3, 4, 3]);
+  assert.equal(e.promedio, (3 + 5 + 4) / 3);
+  assert.deepEqual(e.peores.map((p) => [p.encuesta.slug, p.id]), [["uci", "p2"]]);
+  assert.deepEqual(e.mejores.map((p) => [p.encuesta.slug, p.id]), [["uci", "p1"], ["guardia", "p1"]]);
+  assert.equal(estadisticas([buscar("uci")], {}).promedio, null);
+});
+
+test("los PDF en papel están al día (si falla: npm run build && npm run papel)", () => {
+  const raiz = new URL("../../", import.meta.url);
+  assert.equal(new Set(HOJAS.map((h) => h.archivo)).size, HOJAS.length);
+  for (const h of HOJAS) assert.ok(existsSync(new URL("public" + h.archivo, raiz)), h.archivo);
+  assert.equal(readFileSync(new URL("public/papel/huella.txt", raiz), "utf8").trim(), huella(raiz));
 });

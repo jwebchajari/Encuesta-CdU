@@ -1,0 +1,4 @@
+.caja { display: grid; justify-items: center; gap: 12px; margin: 0 auto 8px; font-size: 16px; color: var(--tinta); }
+.caja ol { max-width: 420px; padding: 16px 16px 16px 36px; border: 1px solid var(--linea); border-radius: 8px; background: var(--papel); text-align: left; }
+.caja li + li { margin-top: 8px; }
+.caja ol[hidden] { display: none; }

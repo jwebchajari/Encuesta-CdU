@@ -8,7 +8,9 @@ export const dynamicParams = false;
 export const generateStaticParams = () => ENCUESTAS.map(({ publico, slug }) => ({ publico, slug }));
 
 export async function generateMetadata({ params }) {
-  return { title: buscar((await params).slug).titulo };
+  const { titulo, publico } = buscar((await params).slug);
+  const datos = publico === "pacientes" ? "nombre, documento ni habitación" : "nombre, legajo, matrícula ni turno";
+  return { title: titulo, description: `Es totalmente anónima: no pedimos ${datos}.` };
 }
 
 export default async function Page({ params }) {

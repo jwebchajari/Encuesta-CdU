@@ -1,14 +1,22 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { abrirSesion, cerrarSesion, credencialesCorrectas } from "@/lib/acceso";
+import { abrirSesion, cerrarSesion, comprobar } from "@/lib/acceso";
 
 export async function entrar(_previo, datos) {
-  if (!credencialesCorrectas(datos.get("usuario") ?? "", datos.get("clave") ?? "")) {
-    await new Promise((r) => setTimeout(r, 1000));
-    return { error: "El usuario o la clave no son correctos.", usuario: String(datos.get("usuario") ?? "").slice(0, 60) };
+  const usuario = String(datos.get("usuario") ?? "").slice(0, 60);
+  let quien;
+  try {
+    quien = await comprobar(usuario, datos.get("clave") ?? "");
+  } catch (e) {
+    console.error("No se pudo comprobar el usuario:", e.message);
+    return { error: "No pudimos conectarnos con la base. Probá de nuevo.", usuario };
   }
-  await abrirSesion();
+  if (!quien) {
+    await new Promise((r) => setTimeout(r, 1000));
+    return { error: "El usuario o la clave no son correctos.", usuario };
+  }
+  await abrirSesion(quien);
   redirect("/panel/empleados");
 }
 

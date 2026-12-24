@@ -1,4 +1,5 @@
 import { MAX_TEXTO } from "@/lib/encuestas";
+import { Cara } from "./Iconos";
 import s from "./encuesta.module.css";
 
 export default function Campo({ item, ...props }) {
@@ -11,6 +12,7 @@ export default function Campo({ item, ...props }) {
 function Escala({ id, numero, texto, escala, valor, onChange }) {
   const elegida = escala.find((e) => e.valor === valor);
   const numeros = escala.filter((e) => e.corto !== "N/C");
+  const conCaras = numeros.length === 5;
   return (
     <fieldset className={s.pregunta}>
       <legend className={numero ? undefined : s.sinNumero}>
@@ -21,6 +23,7 @@ function Escala({ id, numero, texto, escala, valor, onChange }) {
         {escala.map((e) => (
           <label key={e.valor}>
             <input type="radio" name={id} value={e.valor} checked={valor === e.valor} onChange={() => onChange(id, e.valor)} />
+            {conCaras && e.valor > 0 && <Cara valor={e.valor} />}
             <span className={s.valor}>{e.corto}</span>
             {e.nombre && <span className={s.nombre}>{e.nombre}</span>}
           </label>

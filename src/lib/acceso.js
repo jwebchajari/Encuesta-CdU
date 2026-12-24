@@ -1,35 +1,29 @@
 import "server-only";
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { leerUsuario } from "./base";
+import { ROOT, claveCorrecta, firmarSesion, idDe, igual, leerSesion, normalizar, versionDe } from "./firma";
 
 const COOKIE = "panel";
 const DURACION = 60 * 60 * 8;
 
-function cuenta() {
-  const { ROOT_USUARIO: usuario, ROOT_CLAVE: clave } = process.env;
-  return usuario && clave?.length >= 12 ? { usuario, clave } : null;
+// El super root sale de las variables de entorno. Los administradores los crea él y están en la base.
+export const accesoConfigurado = () => !!process.env.ROOT_USUARIO && process.env.ROOT_CLAVE?.length >= 12;
+export const esNombreRoot = (usuario) => normalizar(usuario) === normalizar(process.env.ROOT_USUARIO);
+
+// Devuelve lo que hay que firmar en la cookie, o null si no coincide. Si la base no responde, lanza.
+export async function comprobar(usuario, clave) {
+  if (!accesoConfigurado()) return null;
+  if (esNombreRoot(usuario)) return igual(String(clave), process.env.ROOT_CLAVE) ? { id: ROOT } : null;
+  const id = idDe(String(usuario).slice(0, 100));
+  const guardado = id ? await leerUsuario(id) : null;
+  return (await claveCorrecta(String(clave).slice(0, 200), guardado)) ? { id, version: versionDe(guardado) } : null;
 }
 
-export const accesoConfigurado = () => cuenta() !== null;
-
-const igual = (a, b) =>
-  timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
-
-// Se firma con la clave: cambiarla cierra las sesiones abiertas.
-const firmar = (vence) => createHmac("sha256", cuenta().clave).update(`panel:${vence}`).digest("hex");
-
-export function credencialesCorrectas(usuario, clave) {
-  const c = cuenta();
-  if (!c) return false;
-  const u = igual(String(usuario).trim().toLowerCase(), c.usuario.toLowerCase());
-  const k = igual(String(clave), c.clave);
-  return u && k;
-}
-
-export async function abrirSesion() {
+export async function abrirSesion(quien) {
   const vence = Math.floor(Date.now() / 1000) + DURACION;
-  (await cookies()).set(COOKIE, `${vence}.${firmar(vence)}`, {
+  (await cookies()).set(COOKIE, firmarSesion({ ...quien, vence }, process.env), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
@@ -42,14 +36,31 @@ export async function cerrarSesion() {
   (await cookies()).delete({ name: COOKIE, path: "/panel" });
 }
 
-export async function haySesion() {
-  const valor = (await cookies()).get(COOKIE)?.value;
-  if (!valor || !accesoConfigurado()) return false;
-  const [vence, firma = ""] = valor.split(".");
-  return igual(firma, firmar(vence)) && Number(vence) > Date.now() / 1000;
-}
+// { usuario, root } o null. A los administradores se los busca en cada visita: borrarlos o cambiarles la clave los saca al instante.
+export const sesion = cache(async () => {
+  if (!accesoConfigurado()) return null;
+  const datos = leerSesion((await cookies()).get(COOKIE)?.value, process.env);
+  if (!datos) return null;
+  if (datos.id === ROOT) return { usuario: normalizar(process.env.ROOT_USUARIO), root: true };
+  try {
+    const guardado = await leerUsuario(datos.id);
+    return guardado && versionDe(guardado) === datos.version ? { usuario: guardado.usuario, root: false } : null;
+  } catch (e) {
+    console.error("No se pudo comprobar la sesión:", e.message);
+    return null;
+  }
+});
 
 // Va al principio de cada página del panel: un layout no alcanza para protegerlas.
 export async function exigirSesion() {
-  if (!(await haySesion())) redirect("/panel");
+  const s = await sesion();
+  if (!s) redirect("/panel");
+  return s;
+}
+
+// Para las páginas y acciones de usuarios.
+export async function exigirRoot() {
+  const s = await exigirSesion();
+  if (!s.root) redirect("/panel/empleados");
+  return s;
 }

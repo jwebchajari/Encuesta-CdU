@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Hoja from "@/components/Hoja";
 import Imprimir from "@/components/Imprimir";
+import Papel from "@/components/Papel";
 import { exigirSesion } from "@/lib/acceso";
 import { PUBLICOS, buscar } from "@/lib/encuestas";
 import Marco from "../../../Marco";
@@ -18,7 +19,7 @@ export default async function Page({ params, searchParams }) {
   return (
     <div className={s.soloHojas}>
       <Marco publico={publico} titulo={`Formulario en blanco: ${encuesta.nombre}`} volver={[`/panel/${publico}`, PUBLICOS[publico].nombre.toLowerCase()]}
-        acciones={<Imprimir>Imprimir formulario</Imprimir>}>
+        acciones={<><Imprimir>Imprimir formulario</Imprimir><Papel encuesta={encuesta} sector={sector}>Descargar PDF</Papel></>}>
         {encuesta.sectores && (
           <form className={`${s.elegir} no-imprimir`}>
             <label htmlFor="sector">Sector</label>

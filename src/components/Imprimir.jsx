@@ -1,5 +1,7 @@
 "use client";
 
-export default function Imprimir({ children = "Imprimir" }) {
-  return <button type="button" className="boton no-imprimir" onClick={() => window.print()}>{children}</button>;
+import Icono from "./Iconos";
+
+export default function Imprimir({ children = "Imprimir", className = "boton" }) {
+  return <button type="button" className={`${className} no-imprimir`} onClick={() => window.print()}><Icono nombre="imprimir" />{children}</button>;
 }

@@ -1,15 +1,18 @@
 import Link from "next/link";
 import Barra from "@/components/Barra";
+import Compartir from "@/components/Compartir";
+import Icono from "@/components/Iconos";
 import Pestanas from "@/components/Pestanas";
 import Pie from "@/components/Pie";
 import s from "@/components/encuesta.module.css";
-import { PUBLICOS, encuestasDe } from "@/lib/encuestas";
+import { PUBLICOS, encuestasDe, itemsDe } from "@/lib/encuestas";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => Object.keys(PUBLICOS).map((publico) => ({ publico }));
 
 export async function generateMetadata({ params }) {
-  return { title: PUBLICOS[(await params).publico].titulo };
+  const { titulo, ayuda } = PUBLICOS[(await params).publico];
+  return { title: titulo, description: `${ayuda} Es anónima: no pedimos nombre ni documento.` };
 }
 
 export default async function Page({ params }) {
@@ -28,14 +31,19 @@ export default async function Page({ params }) {
           {encuestasDe(publico).map((e) => (
             <li key={e.slug}>
               <Link href={`/${publico}/${e.slug}`}>
-                <h2>{e.nombre}</h2>
-                {e.descripcion && <p>{e.descripcion}</p>}
+                <div>
+                  <h2>{e.nombre}</h2>
+                  {e.descripcion && <p>{e.descripcion}</p>}
+                  {!e.sectores && <p>{itemsDe(e).filter((i) => i.tipo === "escala").length} preguntas, del 1 al 5</p>}
+                </div>
+                <Icono nombre="flecha" size={24} />
               </Link>
+              <Compartir ruta={`/${publico}/${e.slug}`} titulo={e.titulo} soloCompartir />
             </li>
           ))}
         </ul>
       </main>
-      <Pie panel />
+      <Pie panel instalar />
     </>
   );
 }

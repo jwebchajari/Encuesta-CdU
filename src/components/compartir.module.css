@@ -1,0 +1,27 @@
+.copia { position: relative; display: inline-flex; }
+.copia > button { flex: 1; }
+.aviso {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  translate: -50% 0;
+  width: max-content;
+  max-width: 280px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--tinta);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.aviso:empty { opacity: 0; padding: 0; }
+.aviso[data-mal] { position: static; translate: none; background: none; color: var(--rojo); pointer-events: auto; user-select: all; }
+.copia:has([data-mal]) { flex-wrap: wrap; }
+/* En el celular queda el ícono solo; el nombre sigue disponible para lectores de pantalla. */
+@media (max-width: 479px) {
+  .corto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .copia > button:has(.corto) { width: 48px; padding: 0; justify-content: center; }
+}

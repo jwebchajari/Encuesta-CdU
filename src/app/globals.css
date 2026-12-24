@@ -9,7 +9,6 @@
   --verde-osc: #24542d;
   --verde-claro: #e4f0e7;
   --rojo: #b3261e;
-  --rejilla: #cfe0d4;
   accent-color: var(--verde);
 }
 
@@ -59,7 +58,7 @@ button, textarea, input { font: inherit; color: inherit; }
   white-space: nowrap;
 }
 
-a.boton, a.boton-2 { display: inline-flex; align-items: center; text-decoration: none; }
+.boton, .boton-2 { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
 a.boton-2 { color: inherit; }
 
 @page { size: A4; margin: 14mm; }

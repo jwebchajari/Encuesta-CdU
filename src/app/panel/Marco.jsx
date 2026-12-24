@@ -1,17 +1,20 @@
 import Link from "next/link";
 import Barra from "@/components/Barra";
 import Pestanas from "@/components/Pestanas";
+import Pie from "@/components/Pie";
+import { sesion } from "@/lib/acceso";
 import { salir } from "./acciones";
 import s from "./panel.module.css";
 
-export default function Marco({ publico, volver, titulo, acciones, children }) {
+export default async function Marco({ publico, volver, titulo, acciones, children }) {
+  const quien = await sesion();
   return (
     <>
-      <div className="no-imprimir"><Barra href={`/panel/${publico}`} /></div>
+      <div className="no-imprimir"><Barra href="/panel/empleados" /></div>
       <main className={s.main}>
         <div className={`${s.navegacion} no-imprimir`}>
-          <Pestanas actual={publico} base="/panel" />
-          <form action={salir}><button className="boton-2">Cerrar sesión</button></form>
+          <Pestanas actual={publico} base="/panel" extra={{ estadisticas: "Estadísticas", ...(quien?.root && { usuarios: "Usuarios" }) }} />
+          <form action={salir}><span title="Usuario con el que entraste">{quien?.usuario}</span><button className="boton-2">Cerrar sesión</button></form>
         </div>
         {volver && <p className="no-imprimir"><Link href={volver[0]}>Volver a {volver[1]}</Link></p>}
         <div className={s.cabecera}>
@@ -20,6 +23,7 @@ export default function Marco({ publico, volver, titulo, acciones, children }) {
         </div>
         {children}
       </main>
+      <Pie instalar />
     </>
   );
 }
