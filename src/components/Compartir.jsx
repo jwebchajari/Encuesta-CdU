@@ -6,7 +6,9 @@ import s from "./compartir.module.css";
 
 const nunca = () => () => {};
 // La dirección pública manda: un link a una versión de prueba no le sirve a nadie.
-const absoluta = (ruta) => new URL(ruta, process.env.NEXT_PUBLIC_SITE_URL || window.location.origin).href;
+// La barra final lleva a la misma página. WhatsApp recuerda la vista previa de cada dirección exacta, y de varias
+// sin barra quedó guardada una vacía, de antes de que existieran las imágenes.
+const absoluta = (ruta) => new URL(`${ruta}/`, process.env.NEXT_PUBLIC_SITE_URL || window.location.origin).href;
 
 // Copiar el link y compartirlo; con `soloCompartir`, nada más que el segundo botón.
 // Donde el navegador no tiene menú para compartir, abre WhatsApp.

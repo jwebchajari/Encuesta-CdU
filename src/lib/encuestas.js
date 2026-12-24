@@ -88,9 +88,9 @@ export const ENCUESTAS = [
   simple({
     slug: "uci",
     publico: "empleados",
-    nombre: "Enfermería de UCI",
-    titulo: "Encuesta de satisfacción para enfermería de UCI",
-    objetivo: "Queremos conocer tu experiencia diaria en la UCI, tus dificultades y sugerencias, para mejorar las condiciones de trabajo, la seguridad del profesional y la atención del paciente crítico.",
+    nombre: "Enfermería de UTI",
+    titulo: "Encuesta de satisfacción para enfermería de UTI",
+    objetivo: "Queremos conocer tu experiencia diaria en la UTI, tus dificultades y sugerencias, para mejorar las condiciones de trabajo, la seguridad del profesional y la atención del paciente crítico.",
     detalles: [
       "Afecta gravemente la seguridad del paciente crítico y tu propia seguridad",
       "Genera dificultades importantes en la atención",
@@ -101,7 +101,7 @@ export const ENCUESTAS = [
     partes: [
       ["Insumos, medicamentos, equipamiento y seguridad del paciente", [
         "Contás con todos los insumos, materiales y medicamentos necesarios en el momento exacto para atender al paciente crítico",
-        "Los equipos de UCI (monitores, respiradores, bombas de infusión, desfibrilador, etc.) están calibrados, en buen estado y disponibles cuando se necesitan",
+        "Los equipos de UTI (monitores, respiradores, bombas de infusión, desfibrilador, etc.) están calibrados, en buen estado y disponibles cuando se necesitan",
         "Existe stock de emergencia (carro de paro, medicamentos de urgencia) completo y siempre controlado",
         "Tenés espacio, iluminación y condiciones de higiene adecuadas en cada una de las 5 camas de la unidad",
       ]],
@@ -117,16 +117,16 @@ export const ENCUESTAS = [
         "La comunicación con los familiares de los pacientes cuenta con el respaldo suficiente del equipo",
       ]],
       ["Protocolos, capacitación y reconocimiento", [
-        "Los protocolos de UCI (sepsis, paro, sedación, prevención de UPP, etc.) están actualizados, accesibles y son claros",
+        "Los protocolos de UTI (sepsis, paro, sedación, prevención de UPP, etc.) están actualizados, accesibles y son claros",
         "Recibís capacitaciones y actualizaciones periódicas específicas para cuidados de paciente crítico",
-        "Sentís que se reconoce la complejidad y el esfuerzo que implica trabajar en UCI",
+        "Sentís que se reconoce la complejidad y el esfuerzo que implica trabajar en UTI",
       ]],
     ],
     abiertas: [
       "¿Cuál es el problema más frecuente que te impide brindar una atención más segura al paciente crítico?",
-      "¿Qué recurso, insumo, equipo o cambio organizacional sería el primero que implementarías en la UCI?",
+      "¿Qué recurso, insumo, equipo o cambio organizacional sería el primero que implementarías en la UTI?",
       "¿Sentís que hay alguna situación de sobrecarga, falta de personal o demora con otro sector que se repite? Contalo brevemente.",
-      "¿Qué es lo positivo que querés resaltar del trabajo en esta UCI?",
+      "¿Qué es lo positivo que querés resaltar del trabajo en esta UTI?",
     ],
     acciones: [
       "Prioridad n.º 1. Si aparece en insumos, equipos o relación enfermera-paciente, representa un riesgo directo para la vida del paciente crítico. Hay que resolverlo de forma inmediata.",
@@ -135,7 +135,7 @@ export const ENCUESTAS = [
       "Hay que mantenerlo y reforzarlo.",
       "Es un valor muy importante de la unidad, hay que difundirlo y aprovecharlo.",
     ],
-    ejemplo: "Si en \"cantidad de pacientes asignados por enfermera\" la mayoría respondió 1 o 2, hay sobrecarga. En una UCI de 5 camas es extremadamente peligroso, porque cada paciente crítico necesita monitoreo constante.",
+    ejemplo: "Si en \"cantidad de pacientes asignados por enfermera\" la mayoría respondió 1 o 2, hay sobrecarga. En una UTI de 5 camas es extremadamente peligroso, porque cada paciente crítico necesita monitoreo constante.",
   }),
   simple({
     slug: "quirofano",
